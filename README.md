@@ -10,13 +10,13 @@ tráfego com normalização, prevenção de duplicidades, backup e auditoria.
 [Baixar Excel de exemplo](docs/examples/traffic_weekly.xlsx) ·
 [Executar](#executar) ·
 [Agendamento Windows](scripts/run_windows.ps1) ·
-[Regras de atualização](#concorrencia-e-dados-corrigidos)
+[Regras de atualização](#concorrência-e-dados-corrigidos)
 
 ## Resultado em uma leitura
 
 ![Totais de tráfego calculados a partir da amostra sintética](docs/images/preview.png)
 
-<sub>Prévia Python: 8 amostras de 2 equipamentos fictícios. Conversão binária com fator 1024; o resumo usa GiB, não GB decimal.</sub>
+<sub>Imagem gerada em Python: 8 amostras de 2 equipamentos fictícios. Conversão binária com fator 1024; o resumo usa GiB, não GB decimal.</sub>
 
 A edição pública funciona offline e não envia arquivos para OneDrive ou SharePoint.
 
@@ -53,23 +53,23 @@ pytest -q
 ```
 
 No Windows PowerShell: `.\.venv\Scripts\Activate.ps1` em lugar de `source`.
-Sem ativacao: `.\.venv\Scripts\python.exe -m fortiview_excel.pipeline`.
-Use o mesmo Python com `-m pytest`; nao e necessario alterar politicas globais.
+Sem ativação: `.\.venv\Scripts\python.exe -m fortiview_excel.pipeline`.
+Para testar, use o mesmo Python com `-m pytest`.
 
-Resultado esperado na primeira execucao: `inserted=8`; na segunda, `inserted=0` e
-backup distinto. `python scripts/validate_exports.py` confere os arquivos.
+Resultado esperado na primeira execução: `inserted=8`. Na segunda: `inserted=0` e
+um novo backup. `python scripts/validate_exports.py` confere os arquivos.
 `python scripts/preview.py` regenera a imagem dos totais.
 
-## Concorrencia e dados corrigidos
+## Concorrência e dados corrigidos
 
-Uma segunda execucao falha enquanto existir a trava `.xlsx.lock`. Nao apague uma
-trava sem confirmar que o processo anterior terminou. Nao ha remocao automatica
-de trava por idade. Salve e feche o Excel antes de atualizar no Windows.
+Uma segunda execução falha enquanto existir a trava `.xlsx.lock`. Só apague a trava
+depois de confirmar que o processo anterior terminou, porque ela não expira sozinha.
+No Windows, salve e feche o Excel antes de atualizar.
 
-A identidade e `collected_at + device + interface + direction`. Conflitos dentro
-da mesma entrada bloqueiam a atualizacao; dados corrigidos numa execucao posterior
-substituem o valor e preservam o anterior na auditoria e no backup. Nao rode duas
-copias em pastas sincronizadas esperando que a trava local funcione como trava distribuida.
+Cada linha é identificada por `collected_at + device + interface + direction`. Conflitos
+dentro da mesma entrada bloqueiam a atualização. Dados corrigidos em uma execução posterior
+substituem o valor, e o anterior fica na auditoria e no backup. A trava vale para um
+computador só: não rode duas cópias em pastas sincronizadas.
 
 No Windows, o script [run_windows.ps1](scripts/run_windows.ps1) pode ser associado
 ao Agendador de Tarefas. Em Linux, use [run_linux.sh](scripts/run_linux.sh).
